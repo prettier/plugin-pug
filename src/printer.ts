@@ -1218,7 +1218,7 @@ export class PugPrinter {
         val = await this.formatAngularDirective(val);
       } else if (isAngularInterpolation(val)) {
         val = await this.formatAngularInterpolation(val);
-      } else if (isSvelteInterpolation(val)) {
+      } else if (this.framework === 'svelte' && isSvelteInterpolation(val)) {
         val = await this.formatSvelteInterpolation(val);
       } else if (isStyleAttribute(token.name, token.val)) {
         val = await this.formatStyleAttribute(val);
@@ -1713,6 +1713,27 @@ export class PugPrinter {
       val = val.replaceAll(/\s\s+/g, ' ');
 
       switch (this.previousToken?.type) {
+        case ':': {
+          result += '|';
+          if (val || this.nextToken?.type === 'start-pug-interpolation') {
+            result += ' ';
+          }
+
+          if (
+            this.options.pugPreserveWhitespace &&
+            val.startsWith(' ') &&
+            (val.length > 1 ||
+              this.checkTokenType(this.nextToken, [
+                'interpolated-code',
+                'start-pug-interpolation',
+              ]))
+          ) {
+            result += ' ';
+          }
+
+          break;
+        }
+
         case 'newline': {
           result += this.indentString.repeat(this.indentLevel);
           if (this.options.pugPreserveWhitespace && /^ .+$/.test(val)) {
@@ -1807,6 +1828,7 @@ export class PugPrinter {
         break;
       }
 
+      case ':':
       case 'start-pug-interpolation': {
         result = '| ';
         break;
