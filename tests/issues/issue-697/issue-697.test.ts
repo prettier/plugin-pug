@@ -1,50 +1,40 @@
-import type { Options } from 'prettier';
-import { format } from 'prettier';
-import { plugin } from 'src/index';
+import { compareFiles } from 'tests/common';
 import { describe, expect, it } from 'vitest';
 
-describe('Issue 697', () => {
-  const options: Options = { parser: 'pug', plugins: [plugin] };
+describe('Issues', () => {
+  describe('issue #697', () => {
+    it('should preserve literal object attributes and inline piped text', async () => {
+      const { actual, expected } = await compareFiles(import.meta.url);
+      expect(actual).toBe(expected);
+    });
 
-  it.each([
-    [`div(data-json='{"a":1}')`, String.raw`div(data-json="{\"a\":1}")`],
-    [`div(x-data='{ msg: "hi" }')`, String.raw`div(x-data="{ msg: \"hi\" }")`],
-  ])(
-    'should preserve literal object attributes in %s',
-    async (source, expected) => {
-      const formatted: string = await format(source, options);
+    it('should keep the formatted result unchanged', async () => {
+      const { actual, expected } = await compareFiles(import.meta.url, {
+        source: 'formatted.pug',
+      });
+      expect(actual).toBe(expected);
+    });
 
-      expect(formatted).toBe(`${expected}\n`);
-      expect(await format(formatted, options)).toBe(formatted);
-    },
-  );
+    it('should preserve extra whitespace in inline piped text when enabled', async () => {
+      const { actual, code } = await compareFiles(import.meta.url, {
+        source: 'whitespace.unformatted.pug',
+        target: null,
+        formatOptions: {
+          pugPreserveWhitespace: true,
+        },
+      });
+      expect(actual).toBe(code);
+    });
 
-  it.each([
-    'ul\n  li: | one',
-    'a(href="x"): | link',
-    'p: |',
-    'p: | #[strong bold]',
-    'p: | #{ name }',
-  ])('should preserve inline piped text in %s', async (source) => {
-    const formatted: string = await format(source, options);
-
-    expect(formatted).toBe(`${source}\n`);
-    expect(await format(formatted, options)).toBe(formatted);
+    it('should remove extra whitespace in inline piped text when disabled', async () => {
+      const { actual, expected } = await compareFiles(import.meta.url, {
+        source: 'whitespace.unformatted.pug',
+        target: 'whitespace.formatted.pug',
+        formatOptions: {
+          pugPreserveWhitespace: false,
+        },
+      });
+      expect(actual).toBe(expected);
+    });
   });
-
-  it.each(['text', '#{ name }', '#[strong text]'])(
-    'should respect pugPreserveWhitespace before %s in inline piped text',
-    async (text) => {
-      const source: string = `p: |  ${text}\n`;
-      const preserveOptions: Options = {
-        ...options,
-        pugPreserveWhitespace: true,
-      };
-
-      expect(await format(source, preserveOptions)).toBe(source);
-      expect(
-        await format(source, { ...options, pugPreserveWhitespace: false }),
-      ).toBe(`p: | ${text}\n`);
-    },
-  );
 });
