@@ -793,6 +793,7 @@ export class PugPrinter {
     >, // TODO: may be changed to allow a special parser for svelte
     [opening, closing]: ['{{', '}}'] | ['{', '}'],
   ): Promise<string> {
+    const original: string = val;
     val = val.slice(1, -1); // Remove quotes
     val = val.slice(opening.length, -closing.length); // Remove braces
     val = val.trim();
@@ -809,13 +810,22 @@ export class PugPrinter {
       try {
         val = await format(val, { parser, ...options });
       } catch {
-        logger.warn(
-          'The following expression could not be formatted correctly. Please try to fix it yourself and if there is a problem, please open a bug issue:',
-          val,
-        );
+        // A quoted object literal can look like a Svelte interpolation.
+        if (opening === '{{') {
+          logger.warn(
+            'The following expression could not be formatted correctly. Please try to fix it yourself and if there is a problem, please open a bug issue:',
+            val,
+          );
+        }
+
+        return original;
       }
 
       val = unwrapLineFeeds(val);
+    }
+
+    if (val.includes(this.quotes)) {
+      return original;
     }
 
     val = handleBracketSpacing(this.options.pugBracketSpacing, val, [
@@ -1713,6 +1723,27 @@ export class PugPrinter {
       val = val.replaceAll(/\s\s+/g, ' ');
 
       switch (this.previousToken?.type) {
+        case ':': {
+          result += '|';
+          if (val || this.nextToken?.type === 'start-pug-interpolation') {
+            result += ' ';
+          }
+
+          if (
+            this.options.pugPreserveWhitespace &&
+            val.startsWith(' ') &&
+            (val.length > 1 ||
+              this.checkTokenType(this.nextToken, [
+                'interpolated-code',
+                'start-pug-interpolation',
+              ]))
+          ) {
+            result += ' ';
+          }
+
+          break;
+        }
+
         case 'newline': {
           result += this.indentString.repeat(this.indentLevel);
           if (this.options.pugPreserveWhitespace && /^ .+$/.test(val)) {
@@ -1807,6 +1838,7 @@ export class PugPrinter {
         break;
       }
 
+      case ':':
       case 'start-pug-interpolation': {
         result = '| ';
         break;
