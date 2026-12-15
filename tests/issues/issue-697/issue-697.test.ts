@@ -3,17 +3,25 @@ import { describe, expect, it } from 'vitest';
 
 describe('Issues', () => {
   describe('issue #697', () => {
-    it('should preserve literal object attributes and inline piped text', async () => {
-      const { actual, expected } = await compareFiles(import.meta.url);
-      expect(actual).toBe(expected);
-    });
+    describe.each(['auto', 'svelte'] as const)(
+      'pugFramework: %s',
+      (pugFramework) => {
+        it('should preserve object attributes and format interpolations', async () => {
+          const { actual, expected } = await compareFiles(import.meta.url, {
+            formatOptions: { pugFramework },
+          });
+          expect(actual).toBe(expected);
+        });
 
-    it('should keep the formatted result unchanged', async () => {
-      const { actual, expected } = await compareFiles(import.meta.url, {
-        source: 'formatted.pug',
-      });
-      expect(actual).toBe(expected);
-    });
+        it('should keep the formatted result unchanged', async () => {
+          const { actual, expected } = await compareFiles(import.meta.url, {
+            source: 'formatted.pug',
+            formatOptions: { pugFramework },
+          });
+          expect(actual).toBe(expected);
+        });
+      },
+    );
 
     it('should preserve extra whitespace in inline piped text when enabled', async () => {
       const { actual, code } = await compareFiles(import.meta.url, {

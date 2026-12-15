@@ -793,6 +793,7 @@ export class PugPrinter {
     >, // TODO: may be changed to allow a special parser for svelte
     [opening, closing]: ['{{', '}}'] | ['{', '}'],
   ): Promise<string> {
+    const original: string = val;
     val = val.slice(1, -1); // Remove quotes
     val = val.slice(opening.length, -closing.length); // Remove braces
     val = val.trim();
@@ -809,13 +810,22 @@ export class PugPrinter {
       try {
         val = await format(val, { parser, ...options });
       } catch {
-        logger.warn(
-          'The following expression could not be formatted correctly. Please try to fix it yourself and if there is a problem, please open a bug issue:',
-          val,
-        );
+        // A quoted object literal can look like a Svelte interpolation.
+        if (opening === '{{') {
+          logger.warn(
+            'The following expression could not be formatted correctly. Please try to fix it yourself and if there is a problem, please open a bug issue:',
+            val,
+          );
+        }
+
+        return original;
       }
 
       val = unwrapLineFeeds(val);
+    }
+
+    if (val.includes(this.quotes)) {
+      return original;
     }
 
     val = handleBracketSpacing(this.options.pugBracketSpacing, val, [
@@ -1218,7 +1228,7 @@ export class PugPrinter {
         val = await this.formatAngularDirective(val);
       } else if (isAngularInterpolation(val)) {
         val = await this.formatAngularInterpolation(val);
-      } else if (this.framework === 'svelte' && isSvelteInterpolation(val)) {
+      } else if (isSvelteInterpolation(val)) {
         val = await this.formatSvelteInterpolation(val);
       } else if (isStyleAttribute(token.name, token.val)) {
         val = await this.formatStyleAttribute(val);
