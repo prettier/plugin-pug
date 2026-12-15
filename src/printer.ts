@@ -1772,6 +1772,7 @@ export class PugPrinter {
 
           result += '|';
           if (
+            (token.val === ' ' && this.nextToken?.type === 'newline') ||
             /.*\S.*/.test(token.val) ||
             this.nextToken?.type === 'start-pug-interpolation'
           ) {
@@ -1820,8 +1821,9 @@ export class PugPrinter {
       result += ' ';
     }
 
+    // A bare pipe renders nothing. The space after it separates the text from the child.
     if (endsWithWhitespace && this.nextToken?.type === 'indent') {
-      result += '\n' + this.indentString.repeat(this.indentLevel + 1) + '|';
+      result += '\n' + this.indentString.repeat(this.indentLevel + 1) + '| ';
     }
 
     return result;
