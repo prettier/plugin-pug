@@ -1753,6 +1753,7 @@ export class PugPrinter {
 
           result += '|';
           if (
+            (token.val === ' ' && this.nextToken?.type === 'newline') ||
             /.*\S.*/.test(token.val) ||
             this.nextToken?.type === 'start-pug-interpolation'
           ) {

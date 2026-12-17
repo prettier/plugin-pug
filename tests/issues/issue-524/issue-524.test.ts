@@ -8,6 +8,8 @@ describe('issue #524', () => {
     ['h2 Link: \n  a Click\n', 'h2 Link:\n  | \n  a Click\n'],
     ['h2 Link:\n  a Click\n', 'h2 Link:\n  a Click\n'],
     ['h2 Link:\n  |\n  a Click\n', 'h2 Link:\n  |\n  a Click\n'],
+    ['p foo \n  | \n  a A\n', 'p foo\n  | \n  | \n  a A\n'],
+    ['div\n  span x\n  | \n  a Click\n', 'div\n  span x\n  | \n  a Click\n'],
   ])(
     'should preserve spacing before a child in %j',
     async (input, expected) => {
