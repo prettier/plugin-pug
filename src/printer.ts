@@ -1202,6 +1202,14 @@ export class PugPrinter {
       }`;
     } else {
       let val: string = token.val;
+      if (token.name === 'v-for') {
+        // Vue groups the aliases, while JavaScript parses the entire value as a sequence.
+        val = val.replace(
+          /^(['"])\s*([\p{ID_Continue}$\u200C\u200D]+(?:\s*,\s*[\p{ID_Continue}$\u200C\u200D]+){1,2})\s+in\s+/u,
+          '$1($2) in ',
+        );
+      }
+
       if (isMultilineInterpolation(val)) {
         // do not reformat multiline strings surrounded by `
       } else if (isSingleLineWithInterpolation(val)) {
