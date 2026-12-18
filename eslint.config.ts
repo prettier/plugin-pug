@@ -144,6 +144,7 @@ export default defineConfig([
         { styles: { 'node:path': { named: true } } },
       ],
       'unicorn/name-replacements': 'off',
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
       'unicorn/no-break-in-nested-loop': 'off',
       'unicorn/no-duplicate-if-branches': 'off',
       'unicorn/no-null': 'off',
