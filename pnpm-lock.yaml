@@ -224,7 +224,7 @@ importers:
         version: 65.8.3(eslint@10.17.0(jiti@2.7.0))(typescript@5.9.3)
       eslint-plugin-prettier:
         specifier: 5.5.7
-        version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.9.9)
+        version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3)
       eslint-plugin-spellcheck:
         specifier: 0.0.20
         version: 0.0.20(eslint@10.17.0(jiti@2.7.0))
@@ -238,14 +238,14 @@ importers:
         specifier: 9.1.0
         version: 9.1.0
       prettier:
-        specifier: 3.9.9
-        version: 3.9.9
+        specifier: 3.10.3
+        version: 3.10.3
       prettier-plugin-organize-imports:
         specifier: 4.3.0
-        version: 4.3.0(prettier@3.9.9)(typescript@5.9.3)
+        version: 4.3.0(prettier@3.10.3)(typescript@5.9.3)
       prettier-plugin-pkg:
         specifier: 0.22.1
-        version: 0.22.1(prettier@3.9.9)
+        version: 0.22.1(prettier@3.10.3)
       tsdown:
         specifier: 0.23.10
         version: 0.23.10(typescript@5.9.3)
@@ -2263,8 +2263,8 @@ packages:
     peerDependencies:
       prettier: ^3.0.3
 
-  prettier@3.9.9:
-    resolution: {integrity: sha512-Z/CJHIkdujO/OtN7nXUii0Rf3VT5SRuhjBA82Xvu2XhBUgX3nhP67T0LHceBdQLex7OOFGTox+Q5Yg8Jk2Qivg==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -4082,10 +4082,10 @@ snapshots:
       - supports-color
       - tsrs
 
-  eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.9.9):
+  eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier@3.10.3):
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)
-      prettier: 3.9.9
+      prettier: 3.10.3
       prettier-linter-helpers: 1.0.1
       synckit: 0.12.3
     optionalDependencies:
@@ -4784,16 +4784,16 @@ snapshots:
     dependencies:
       fast-diff: 1.3.0
 
-  prettier-plugin-organize-imports@4.3.0(prettier@3.9.9)(typescript@5.9.3):
+  prettier-plugin-organize-imports@4.3.0(prettier@3.10.3)(typescript@5.9.3):
     dependencies:
-      prettier: 3.9.9
+      prettier: 3.10.3
       typescript: 5.9.3
 
-  prettier-plugin-pkg@0.22.1(prettier@3.9.9):
+  prettier-plugin-pkg@0.22.1(prettier@3.10.3):
     dependencies:
-      prettier: 3.9.9
+      prettier: 3.10.3
 
-  prettier@3.9.9: {}
+  prettier@3.10.3: {}
 
   property-information@7.2.0: {}
 
