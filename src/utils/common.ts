@@ -333,3 +333,16 @@ export function detectFramework(): PugFramework {
 
   return 'auto';
 }
+
+/**
+ * Escapes interpolations in a text.
+ *
+ * The lexer removes the backslash of an escaped interpolation like `\#{code}`, `\!{code}` or `\#[tag]`.
+ * Actual interpolations have their own tokens and are not in the text.
+ *
+ * @param text The text of a token.
+ * @returns The text as it has to be written in Pug.
+ */
+export function escapeInterpolation(text: string): string {
+  return text.replaceAll(/[!#]\{|#\[/g, String.raw`\$&`);
+}
