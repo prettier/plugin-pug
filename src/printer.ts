@@ -85,6 +85,7 @@ import {
 import {
   detectDangerousQuoteCombination,
   detectFramework,
+  escapeInterpolation,
   handleBracketSpacing,
   isMultilineInterpolation,
   isQuoted,
@@ -229,6 +230,7 @@ export class PugPrinter {
 
   private pipelessText: boolean = false;
   private pipelessComment: boolean = false;
+  private pipelessRaw: boolean = false;
   private currentlyInPugInterpolation: boolean = false;
 
   private readonly classLiteralToAttribute: string[] = [];
@@ -337,7 +339,10 @@ export class PugPrinter {
     }
 
     const results: string[] = [];
-    if (this.tokens[0]?.type === 'text') {
+    if (
+      this.tokens[0]?.type === 'text' ||
+      this.tokens[0]?.type === 'interpolated-code'
+    ) {
       results.push('| ');
     } else if (this.tokens[0]?.type === 'eos') {
       return '';
@@ -1679,6 +1684,42 @@ export class PugPrinter {
     return result;
   }
 
+  /**
+   * Escapes interpolations in the text of the current token.
+   *
+   * Filters and unbuffered comments have none, so their text is used as it is.
+   *
+   * @param text The text.
+   * @returns The escaped text.
+   */
+  private escapeInterpolation(text: string): string {
+    if (this.pipelessText) {
+      return this.pipelessRaw ? text : escapeInterpolation(text);
+    }
+
+    return this.isAfterFilter() ? text : escapeInterpolation(text);
+  }
+
+  /**
+   * Checks if the current token is directly after a filter or its attributes.
+   *
+   * @returns Whether there is a filter before the token.
+   */
+  private isAfterFilter(): boolean {
+    let index: number = this.currentIndex - 1;
+    while (
+      this.checkTokenType(this.tokens[index], [
+        'start-attributes',
+        'attribute',
+        'end-attributes',
+      ])
+    ) {
+      index--;
+    }
+
+    return this.tokens[index]?.type === 'filter';
+  }
+
   private async text(token: TextToken): Promise<string> {
     let result: string = '';
     let val: string = token.val;
@@ -1689,7 +1730,10 @@ export class PugPrinter {
     if (this.pipelessText) {
       switch (this.previousToken?.type) {
         case 'newline': {
-          if (val.trim().length > 0) {
+          if (
+            val.trim().length > 0 ||
+            this.nextToken?.type === 'interpolated-code'
+          ) {
             result += this.indentString.repeat(this.indentLevel + 1);
           }
 
@@ -1797,8 +1841,9 @@ export class PugPrinter {
 
       val = val.trim();
       val = await this.formatText(val);
-      val = val.replaceAll(/#([[{])/g, '\\#$1');
     }
+
+    val = this.escapeInterpolation(val);
 
     if (
       this.checkTokenType(this.previousToken, [
@@ -1852,6 +1897,11 @@ export class PugPrinter {
       case 'outdent': {
         result = this.computedIndent;
         result += this.pipelessText ? this.indentString : '| ';
+        break;
+      }
+
+      case 'start-pipeless-text': {
+        result = this.indentString;
         break;
       }
     }
@@ -2019,6 +2069,9 @@ export class PugPrinter {
     token: StartPipelessTextToken,
   ): Promise<string> {
     this.pipelessText = true;
+    this.pipelessRaw =
+      this.isAfterFilter() ||
+      (this.previousToken?.type === 'comment' && !this.previousToken.buffer);
 
     let result: string = `\n${this.indentString.repeat(this.indentLevel)}`;
 
@@ -2057,7 +2110,7 @@ export class PugPrinter {
         while (tok && tok.type !== 'end-pipeless-text') {
           switch (tok.type) {
             case 'text': {
-              rawText += tok.val;
+              rawText += escapeInterpolation(tok.val);
               break;
             }
 
@@ -2161,6 +2214,7 @@ export class PugPrinter {
   private ['end-pipeless-text'](token: EndPipelessTextToken): string {
     this.pipelessText = false;
     this.pipelessComment = false;
+    this.pipelessRaw = false;
     return '';
   }
 
@@ -2354,9 +2408,8 @@ export class PugPrinter {
   }
 
   private ['text-html'](token: TextHtmlToken): string {
-    const match: RegExpExecArray | null = /^<(.*?)>(.*)<\/(.*?)>$/.exec(
-      token.val,
-    );
+    const val: string = escapeInterpolation(token.val);
+    const match: RegExpExecArray | null = /^<(.*?)>(.*)<\/(.*?)>$/.exec(val);
     logger.debug('[PugPrinter]:', match);
     if (match) {
       return `${this.computedIndent}${match[1]} ${match[2]}`;
@@ -2367,7 +2420,7 @@ export class PugPrinter {
     ).find(([key]) => key === token.val.toLowerCase());
     return entry
       ? `${this.computedIndent}${entry[1]}`
-      : `${this.computedIndent}${token.val}`;
+      : `${this.computedIndent}${val}`;
   }
 
   private async each(token: EachToken): Promise<string> {

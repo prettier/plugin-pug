@@ -1,0 +1,27 @@
+| #{name} at the start
+
+p.
+  #{name} at the start
+  #{name} and \#{escaped}, \!{escaped} or \#[b escaped]
+
+div
+  p.
+    !{name}
+      #{name} further indented
+  p \#{escaped} and \!{escaped}
+  <b>\#{escaped}</b>
+
+script.
+  var text = "\#{escaped} #{name}"
+
+:filter #{text} and !{text}
+| \#{escaped}
+
+:filter
+  #{text} and !{text}
+
+//
+  #{text} and \#{escaped}
+
+//-
+  #{text} and \#{escaped}
