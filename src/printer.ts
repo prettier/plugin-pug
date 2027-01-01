@@ -1061,13 +1061,24 @@ export class PugPrinter {
       this.options.pugEmptyAttributesForceQuotes,
     );
 
+    const trimmedValue: string =
+      typeof token.val === 'string' ? token.val.trimEnd() : '';
+    const start: number = trimmedValue.indexOf('{{');
+    const hasAngularInterpolation: boolean =
+      (this.framework === 'angular' || this.framework === 'auto') &&
+      start !== -1 &&
+      trimmedValue.includes('}}', start + 2) &&
+      isQuoted(trimmedValue);
+
     if (
       typeof token.val === 'string' &&
       isQuoted(token.val) &&
       token.val[0] !== '`'
     ) {
+      // Whitespace inside a binding does not separate class names.
       if (
         token.name === 'class' &&
+        !hasAngularInterpolation &&
         this.options.pugClassNotation === 'literal'
       ) {
         // Handle class attribute
@@ -1112,6 +1123,7 @@ export class PugPrinter {
         }
       } else if (
         token.name === 'id' &&
+        (!hasAngularInterpolation || isAngularInterpolation(token.val)) &&
         this.options.pugIdNotation !== 'as-is'
       ) {
         // Handle id attribute
@@ -1174,6 +1186,7 @@ export class PugPrinter {
       }
     } else if (
       token.name === 'class' &&
+      !hasAngularInterpolation &&
       this.options.pugClassNotation === 'attribute'
     ) {
       const val: string = isQuoted(token.val)
@@ -1201,8 +1214,15 @@ export class PugPrinter {
           : classes.join(' ')
       }`;
     } else {
-      let val: string = token.val;
-      if (isMultilineInterpolation(val)) {
+      let val: string = hasAngularInterpolation ? trimmedValue : token.val;
+      if (
+        hasAngularInterpolation &&
+        token.name === 'class' &&
+        this.classLiteralToAttribute.length > 0
+      ) {
+        const prefix: string = this.classLiteralToAttribute.splice(0).join(' ');
+        val = `${val[0]}${prefix} ${val.slice(1)}`;
+      } else if (isMultilineInterpolation(val)) {
         // do not reformat multiline strings surrounded by `
       } else if (isSingleLineWithInterpolation(val)) {
         // do not reformat single line interpolated strings surrounded by `
@@ -1228,6 +1248,8 @@ export class PugPrinter {
         val = await this.formatAngularDirective(val);
       } else if (isAngularInterpolation(val)) {
         val = await this.formatAngularInterpolation(val);
+      } else if (hasAngularInterpolation) {
+        // Keep mixed text and multiple bindings intact, including their escapes.
       } else if (isSvelteInterpolation(val)) {
         val = await this.formatSvelteInterpolation(val);
       } else if (isStyleAttribute(token.name, token.val)) {
