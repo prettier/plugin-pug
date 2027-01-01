@@ -69,7 +69,7 @@
     "@stylistic/eslint-plugin": "6.1.0",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
-    "@vitest/eslint-plugin": "1.6.28",
+    "@vitest/eslint-plugin": "1.6.30",
     "benchmark": "2.1.4",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
